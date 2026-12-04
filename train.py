@@ -22,7 +22,10 @@ pipeline.fit(data.data, y_train)
 print(pipeline.score(data.data, y_train))
 print(pipeline.score(test_data.data, y_test))
 
-param_grid = {"logisticregression__C": [0.1, 1, 10, 100]}
+param_grid = {
+    "logisticregression__C": [1, 10, 100, 1000],
+    "tfidfvectorizer__min_df": [1, 2, 5],
+}
 
 with mlflow.start_run():
     search = GridSearchCV(pipeline, param_grid, cv=10)
