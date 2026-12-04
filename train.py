@@ -2,7 +2,7 @@ from sklearn.datasets import fetch_20newsgroups
 from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.pipeline import make_pipeline
-from sklearn.model_selection import cross_val_score
+from sklearn.model_selection import GridSearchCV
 
 categories = ["sci.space", "rec.autos"]
 
@@ -18,6 +18,11 @@ pipeline.fit(data.data, y_train)
 print(pipeline.score(data.data, y_train))
 print(pipeline.score(test_data.data, y_test))
 
-scores = cross_val_score(pipeline, data.data, y_train, cv=10)
-print(scores)
-print(scores.mean())
+param_grid = {"logisticregression__C": [0.1, 1, 10, 100]}
+
+search = GridSearchCV(pipeline, param_grid, cv=10)
+search.fit(data.data, y_train)
+
+print(search.best_params_)
+print(search.best_score_)
+print(search.score(test_data.data, y_test))
