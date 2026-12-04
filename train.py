@@ -3,15 +3,7 @@ import pandas as pd
 
 categories = ["sci.space", "rec.autos"]
 
-data = fetch_20newsgroups(subset="train", categories=categories)
-
-print(len(data.data))
-
-labels = pd.Series(data.target)
-
-print(labels.value_counts())
-
-print(data.target_names)
+data = fetch_20newsgroups(subset="train", categories=categories, remove=("headers", "footers", "quotes"))
 
 print(data.data[0])
 print(data.target_names[data.target[0]])
