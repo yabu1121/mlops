@@ -39,4 +39,4 @@ with mlflow.start_run():
     mlflow.log_params(search.best_params_)
     mlflow.log_metric("cv_accuracy", search.best_score_)
     mlflow.log_metric("test_accuracy", test_accuracy)
-    mlflow.sklearn.log_model(search.best_estimator_, name="model")
+    mlflow.sklearn.log_model(search.best_estimator_, name="model", registered_model_name="newsgroup-classifier")
