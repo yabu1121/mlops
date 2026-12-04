@@ -2,6 +2,7 @@ from sklearn.datasets import fetch_20newsgroups
 from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.pipeline import make_pipeline
+from sklearn.model_selection import cross_val_score
 
 categories = ["sci.space", "rec.autos"]
 
@@ -16,3 +17,7 @@ pipeline.fit(data.data, y_train)
 
 print(pipeline.score(data.data, y_train))
 print(pipeline.score(test_data.data, y_test))
+
+scores = cross_val_score(pipeline, data.data, y_train, cv=10)
+print(scores)
+print(scores.mean())
