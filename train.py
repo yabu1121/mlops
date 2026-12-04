@@ -10,6 +10,3 @@ vectorizer = TfidfVectorizer()
 X_train = vectorizer.fit_transform(data.data)
 
 print(X_train.shape)
-
-print(data.data[0])
-print(data.target_names[data.target[0]])
