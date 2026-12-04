@@ -11,3 +11,8 @@ wheels/
 
 # Scratch
 playground.py
+
+# MLflow
+mlflow.db
+mlruns/
+mlartifacts/
