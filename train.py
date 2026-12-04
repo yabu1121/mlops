@@ -1,5 +1,4 @@
 from sklearn.datasets import fetch_20newsgroups
-import pandas as pd
 
 categories = ["sci.space", "rec.autos"]
 
