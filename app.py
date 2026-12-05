@@ -1,12 +1,15 @@
 import os
-import mlflow.sklearn
+from pathlib import Path
+
+import skops.io as sio
+import yaml
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-MODEL_URI = os.environ.get("MODEL_URI", "models:/newsgroup-classifier/latest")
+MODEL_DIR = Path(os.environ.get("MODEL_DIR", "model"))
 
-model = mlflow.sklearn.load_model(MODEL_URI)
-labels = mlflow.models.Model.load(MODEL_URI).metadata["labels"]
+model = sio.load(MODEL_DIR / "model.skops")
+labels = yaml.safe_load((MODEL_DIR / "MLmodel").read_text())["metadata"]["labels"]
 
 app = FastAPI()
 
