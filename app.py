@@ -1,8 +1,9 @@
+import os
 import mlflow.sklearn
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-MODEL_URI = "models:/newsgroup-classifier/latest"
+MODEL_URI = os.environ.get("MODEL_URI", "models:/newsgroup-classifier/latest")
 
 model = mlflow.sklearn.load_model(MODEL_URI)
 labels = mlflow.models.get_model_info(MODEL_URI).metadata["labels"]
