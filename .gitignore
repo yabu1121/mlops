@@ -20,3 +20,6 @@ mlartifacts/
 # Exported model for Docker builds
 model/
 .DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*
