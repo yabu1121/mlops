@@ -6,6 +6,7 @@ from sklearn.model_selection import GridSearchCV
 import mlflow
 import mlflow.sklearn
 
+MIN_TEST_ACCURACY = 0.85
 categories = ["sci.space", "rec.autos"]
 
 mlflow.set_experiment("newsgroup-space-vs-autos")
@@ -39,6 +40,10 @@ with mlflow.start_run():
     mlflow.log_params(search.best_params_)
     mlflow.log_metric("cv_accuracy", search.best_score_)
     mlflow.log_metric("test_accuracy", test_accuracy)
+
+    if test_accuracy < MIN_TEST_ACCURACY:
+        raise SystemExit(f"テスト正解率 {test_accuracy:.3f}が基準{MIN_TEST_ACCURACY}を下回ったので止めます")
+        
     mlflow.sklearn.log_model(
         search.best_estimator_,
         name="model",
