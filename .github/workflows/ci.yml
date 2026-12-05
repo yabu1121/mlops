@@ -13,7 +13,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen
       - run: uv run python train.py
-      - run: uv run mlflow artifacts download --artifact-uri model:newsgroup-classifier/latest --dst-path model
+      - run: uv run mlflow artifacts download --artifact-uri models:/newsgroup-classifier/latest --dst-path model
       - run: docker build -t newsgroup-api .
       - run: docker run -d --name api -p 8000:8000 newsgroup-api
       - run: |
