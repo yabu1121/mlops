@@ -3,9 +3,16 @@ terraform {
 
   required_providers {
     aws = {
-      source = "hashicorp/aws"
+      source  = "hashicorp/aws"
       version = "~> 6.75"
     }
+  }
+
+  backend "s3" {
+    bucket       = "mlops-tfstate-519607123761"
+    key          = "mlops/terraform.tfstate"
+    region       = "ap-southeast-2"
+    use_lockfile = true
   }
 }
 
@@ -14,9 +21,9 @@ provider "aws" {
 }
 
 resource "aws_ecr_repository" "api" {
-  name = "newsgroup-api"
+  name                 = "newsgroup-api"
   image_tag_mutability = "IMMUTABLE"
-  force_delete = true
+  force_delete         = true
 
   image_scanning_configuration {
     scan_on_push = true
@@ -29,10 +36,10 @@ resource "aws_ecr_lifecycle_policy" "api" {
   policy = jsonencode({
     rules = [{
       rulePriority = 1
-      description = "keep last 3 images"
+      description  = "keep last 3 images"
       selection = {
-        tagStatus = "any"
-        countType = "imageCountMoreThan"
+        tagStatus   = "any"
+        countType   = "imageCountMoreThan"
         countNumber = 3
       }
       action = { type = "expire" }
@@ -101,3 +108,4 @@ resource "aws_lambda_permission" "url_invoke_function" {
 output "api_url" {
   value = aws_lambda_function_url.api.function_url
 }
+
