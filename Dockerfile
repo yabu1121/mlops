@@ -7,7 +7,8 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-default-groups --compile-bytecode
 
-COPY app.py ./
+ARG MODEL=newsgroup
+COPY serving/app.py models/${MODEL}/predictor.py ./
 COPY model ./model
 
 ENV MODEL_DIR=/app/model
