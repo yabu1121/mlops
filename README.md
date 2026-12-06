@@ -15,7 +15,7 @@ curl -X POST <API_URL>/predict \
 ```
 
 ```json
-{"label": "sci.space", "probabilities": 0.999}
+{"label": "sci.space", "probability": 0.999}
 ```
 
 ## 構成

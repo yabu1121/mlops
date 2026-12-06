@@ -17,4 +17,4 @@ class Predictor:
     def predict(self, data: Input) -> dict:
         probabilities = self.model.predict_proba([data.text])[0]
         index = probabilities.argmax()
-        return {"label": self.labels[index], "probabilities": float(probabilities[index])}
+        return {"label": self.labels[index], "probability": float(probabilities[index])}
