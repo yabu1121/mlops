@@ -8,6 +8,8 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-default-groups --compile-bytecode
 
 ARG MODEL=newsgroup
+ARG GIT_SHA=unknown
+ENV MODEL_NAME=${MODEL} GIT_SHA=${GIT_SHA}
 COPY serving/app.py models/${MODEL}/predictor.py ./
 COPY model ./model
 

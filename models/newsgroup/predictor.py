@@ -10,7 +10,9 @@ class Input(BaseModel):
 class Predictor:
     def __init__(self, model_dir: Path):
         self.model = sio.load(model_dir / "model.skops")
-        self.labels = yaml.safe_load((model_dir / "MLmodel").read_text())["metadata"]["labels"]
+        mlmodel = yaml.safe_load((model_dir / "MLmodel").read_text())
+        self.labels = mlmodel["metadata"]["labels"]
+        self.version = mlmodel["run_id"]
 
     def predict(self, data: Input) -> dict:
         probabilities = self.model.predict_proba([data.text])[0]

@@ -76,7 +76,7 @@ jobs:
           aws-region: ap-southeast-2
           role-duration-seconds: 900
       - run: aws ecr get-login-password | docker login --username AWS --password-stdin $REGISTRY
-      - run: docker build --provenance=false -t $IMAGE .
+      - run: docker build --provenance=false --build-arg GIT_SHA=${{ github.sha }} -t $IMAGE .
       - run: docker push $IMAGE
       - run: aws lambda update-function-code --function-name newsgroup-api --image-uri $IMAGE
       - run: aws lambda wait function-updated --function-name newsgroup-api
