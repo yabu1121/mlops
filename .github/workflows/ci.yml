@@ -17,6 +17,7 @@ jobs:
       - run: uv sync --frozen
       - run: uv run python models/newsgroup/train.py
       - run: uv run mlflow artifacts download --artifact-uri models:/newsgroup-classifier/latest --dst-path model
+      - run: uv run pytest
       - run: docker build -t newsgroup-api .
       - run: docker run -d --name api -p 8000:8000 newsgroup-api
       - run: |
