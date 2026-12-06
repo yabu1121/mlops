@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --frozen
-      - run: uv run python train.py
+      - run: uv run python models/newsgroup/train.py
       - run: uv run mlflow artifacts download --artifact-uri models:/newsgroup-classifier/latest --dst-path model
       - run: docker build -t newsgroup-api .
       - run: docker run -d --name api -p 8000:8000 newsgroup-api
