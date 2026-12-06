@@ -28,10 +28,10 @@ curl -X POST <API_URL>/predict \
 | 実験の記録・モデルの登録 | MLflow |
 | API | FastAPI |
 | コンテナ | Docker（モデルをイメージに焼き込む） |
-| CI | GitHub Actions |
+| CI/CD | GitHub Actions（AWSへはOIDCで一時的な鍵をもらって入る） |
 | イメージの置き場 | GitHub Container Registry、Amazon ECR |
 | 実行環境 | AWS Lambda（arm64、Lambda Web Adapter） |
-| インフラの定義 | Terraform |
+| インフラの定義 | Terraform（stateはS3） |
 | 依存関係の管理 | uv |
 
 ## モデル
@@ -49,12 +49,14 @@ curl -X POST <API_URL>/predict \
 
 | パス | 役割 |
 |---|---|
-| `train.py` | 学習、品質ゲート、MLflowへの記録とモデルの登録 |
-| `app.py` | 推論API（`POST /predict`） |
-| `Dockerfile` | APIのイメージ。モデルを `model/` から焼き込む |
-| `.github/workflows/ci.yml` | 学習からイメージの公開までのCI |
+| `serving/app.py` | どのモデルでも共通のAPI（ルーティング） |
+| `models/newsgroup/predictor.py` | このモデル専用の部分（読み込み、入力の形、予測） |
+| `models/newsgroup/train.py` | 学習、品質ゲート、MLflowへの記録とモデルの登録 |
+| `Dockerfile` | APIのイメージ。`MODEL` で選んだモデルの `predictor.py` と `model/` を焼き込む |
+| `.github/workflows/ci.yml` | 学習からLambdaへのデプロイまでのCI/CD |
 | `.github/dependabot.yml` | GitHub Actionsの更新を毎週確認 |
-| `IaC/main.tf` | ECR、Lambda、IAMロール、Function URL |
+| `IaC/*.tf` | ECR、Lambda、Function URL、GitHub Actions用のOIDCとロール |
+| `IaC/bootstrap/` | Terraformのstateを置くS3バケット（最初に1回だけ作る） |
 | `docs/architecture.png` | 構成図 |
 | `docs/architecture.slidev.md` | 構成図の元データ（Slidevのテンプレートで書き出す） |
 
@@ -62,8 +64,8 @@ curl -X POST <API_URL>/predict \
 
 ```sh
 uv sync
-uv run python train.py
-uv run fastapi dev app.py
+uv run python models/newsgroup/train.py
+PYTHONPATH=models/newsgroup uv run fastapi dev serving/app.py
 ```
 
 `http://localhost:8000/docs` から試せます。
@@ -78,7 +80,7 @@ Dockerで動かす場合は、登録したモデルを書き出してからビ�
 
 ```sh
 uv run mlflow artifacts download --artifact-uri models:/newsgroup-classifier/latest --dst-path model
-docker build -t newsgroup-api .
+docker build -t newsgroup-api .   # 別のモデルは --build-arg MODEL=<名前>
 docker run --rm -p 8000:8000 newsgroup-api
 ```
 
@@ -88,22 +90,39 @@ docker run --rm -p 8000:8000 newsgroup-api
 
 APIの起動時にMLflowのサーバーやS3からモデルを取りに行く方法もありますが、イメージに焼き込む方法を選びました。イメージとモデルの版が1対1で決まるので、何が動いているかが明確になり、前のイメージに戻せばモデルも戻ります。
 
-読み込む場所は環境変数 `MODEL_URI` で切り替えます。手元ではMLflowのモデルレジストリから、コンテナでは焼き込んだ `model/` から読みます。
+推論のイメージにはMLflowを入れず、焼き込んだ `model/` を直接読みます。学習用の依存（MLflow、pandas）と推論用の依存を分けて、イメージを小さくし、起動を速くするためです。
+
+### 共通のAPIとモデル専用の部分を分ける
+
+複数のモデルをAPIとして出すことを前提に、`serving/app.py`（ルーティング）と `models/<名前>/predictor.py`（読み込み・入力の形・予測）を分けています。`serving/app.py` は `Input` と `Predictor` という名前だけを使い、中で何のライブラリが動いているかを知りません。
+
+イメージを作るときに `MODEL` で選んだ `predictor.py` だけを `app.py` の隣にコピーするので、1つのイメージには1つのモデルだけが入ります。
 
 ### 品質ゲート
 
 テストの正解率が基準を下回ったら、学習を失敗として止めます。判定はモデルの登録より前に行うので、基準に届かないモデルはレジストリに入りません。正解率の記録は判定より前に行うので、止まった回の数値もMLflowに残ります。
 
-### CIの権限を分ける
+### CI/CDの権限を分ける
 
-CIは2つのジョブに分けています。
+CI/CDは3つのジョブに分けています。`publish` と `deploy` は、`main` へのpushのときだけ動きます。
 
 | ジョブ | 権限 | 内容 |
 |---|---|---|
 | `test` | 読み取りのみ | 学習、品質ゲート、モデルの書き出し、ビルド、スモークテスト |
 | `publish` | `packages: write` | `test` からモデルを受け取り、ビルドしてGHCRに公開 |
+| `deploy` | `id-token: write` | arm64でビルドしてECRにpush、Lambdaを入れ替え、本番のURLでスモークテスト |
 
 外部のアクション（`astral-sh/setup-uv`）は、書き込み権限を持たない `test` だけで使っています。
+
+### デプロイはOIDCで、権限を絞る
+
+`deploy` はアクセスキーを持たず、GitHubが発行するトークン（JWT）をAWS STSに見せて、短い期限の鍵をもらいます。ロールを借りられるのは、このリポジトリの `main` で動いたジョブだけです（`sub` をリポジトリとオーナーのIDまで含めて完全一致で比べています）。
+
+借りたロールでできるのは、ECRのこのリポジトリへのpushと、このLambdaのイメージの入れ替え・状態の確認だけです。IAMやTerraformのstateには触れません。インフラの変更は人が手元のTerraformで行い、イメージの入れ替えはCDが行う、という分担です。そのため、Terraformでは Lambda の `image_uri` の変化を無視しています。
+
+### Terraformのstateを S3 に置く
+
+stateは、Terraformが「自分が何を作ったか」を覚えておくファイルです。手元のMacだけに置くと、なくしたときにTerraformが自分の作ったものを見失います。S3に置き、バージョニングで前の版に戻せるようにし、`use_lockfile` で同時に書き換えられないようにしています。バケット自体は `IaC/bootstrap/` で別に作ります。
 
 ### アクションとイメージを中身のハッシュで固定する
 
@@ -114,18 +133,3 @@ ECRの名札も付け替えを禁止（`IMMUTABLE`）にし、コミットのハ
 ### Lambda Web Adapter
 
 FastAPIのコードを変えずにLambdaで動かすために、Lambda Web Adapterを使っています。Lambdaの外（手元やCI）では動かないので、同じイメージをどこでも使えます。
-
-## わかっている課題
-
-- **コールドスタートが遅い**：MLflowなどの大きな依存をイメージに含めているため、Lambdaで最初の1回の起動に時間がかかります。2回目以降は速く返ります
-- **イメージが大きい**：学習用の依存まで含めているためです
-- **ECRのスキャンでHIGHの脆弱性が出ている**：土台の `python:3.12-slim` に含まれる openssl と util-linux によるものです
-- **APIに認証がない**：Function URLは誰でも呼べます
-- **ECRへのpushとLambdaの更新は手作業**：CIからは自動で行っていません
-
-## これから
-
-1. 推論用の依存を減らしてイメージを軽くし、コールドスタートを短くする
-2. 入力の長さの上限、ヘルスチェック、APIのテスト
-3. Terraformの状態をS3に置き、CIからOIDCで自動デプロイ、Lambdaのバージョンで戻せるようにする
-4. 監視、予測の記録、データドリフトの検知、再学習の自動化
