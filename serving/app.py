@@ -12,3 +12,7 @@ app = FastAPI()
 @app.post("/predict")
 def predict(data: Input):
     return predictor.predict(data)
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
