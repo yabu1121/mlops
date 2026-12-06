@@ -59,6 +59,9 @@ jobs:
     needs: test
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04-arm
+    concurrency:
+      group: deploy-newsgroup-api
+      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
