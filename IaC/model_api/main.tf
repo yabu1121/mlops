@@ -1,5 +1,32 @@
+resource "aws_ecr_repository" "api" {
+  name                 = "${var.name}-api"
+  image_tag_mutability = "IMMUTABLE"
+  force_delete         = true
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+}
+
+resource "aws_ecr_lifecycle_policy" "api" {
+  repository = aws_ecr_repository.api.name
+
+  policy = jsonencode({
+    rules = [{
+      rulePriority = 1
+      description  = "keep last 3 images"
+      selection = {
+        tagStatus   = "any"
+        countType   = "imageCountMoreThan"
+        countNumber = 3
+      }
+      action = { type = "expire" }
+    }]
+  })
+}
+
 resource "aws_iam_role" "lambda" {
-  name = "newsgroup-api-lambda"
+  name = "${var.name}-api-lambda"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -17,7 +44,7 @@ resource "aws_iam_role_policy_attachment" "lambda_logs" {
 }
 
 resource "aws_lambda_function" "api" {
-  function_name = "newsgroup-api"
+  function_name = "${var.name}-api"
   role          = aws_iam_role.lambda.arn
   package_type  = "Image"
   image_uri     = "${aws_ecr_repository.api.repository_url}:${var.image_tag}"
