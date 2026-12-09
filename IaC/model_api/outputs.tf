@@ -13,3 +13,11 @@ output "repository_arn" {
 output "function_arn" {
   value = aws_lambda_function.api.arn
 }
+
+output "api_gateway_ids" {
+  value = [
+    aws_api_gateway_resource.proxy.id,
+    aws_api_gateway_method.proxy.id,
+    aws_api_gateway_integration.proxy.id,
+  ]
+}
