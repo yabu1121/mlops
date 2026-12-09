@@ -1,4 +1,6 @@
+import json
 import os
+import time
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -11,7 +13,16 @@ app = FastAPI()
 
 @app.post("/predict")
 def predict(data: Input):
-    return predictor.predict(data)
+    start = time.perf_counter()
+    result = predictor.predict(data)
+    print(json.dumps({
+        "event": "predict",
+        "model_version": predictor.version,
+        "text_length": len(data.text),
+        **result,
+        "latency_ms": round((time.perf_counter() - start) * 1000, 1),
+    }), flush=True)
+    return result
 
 @app.get("/health")
 def health():
@@ -24,3 +35,4 @@ def version():
         "model": os.environ.get("MODEL_NAME", "unknown"),
         "model_version": predictor.version,
     }
+
