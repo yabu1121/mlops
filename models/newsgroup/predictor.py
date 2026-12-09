@@ -13,6 +13,7 @@ class Predictor:
         mlmodel = yaml.safe_load((model_dir / "MLmodel").read_text())
         self.labels = mlmodel["metadata"]["labels"]
         self.version = mlmodel["run_id"]
+        self.score = mlmodel["metadata"].get("score")
 
     def predict(self, data: Input) -> dict:
         probabilities = self.model.predict_proba([data.text])[0]

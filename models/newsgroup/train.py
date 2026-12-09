@@ -48,5 +48,8 @@ with mlflow.start_run():
         search.best_estimator_,
         name="model",
         registered_model_name="newsgroup-classifier",
-        metadata={"labels": data.target_names},
+        metadata={
+            "labels": data.target_names,
+            "score": {"name": "test_accuracy", "value": float(test_accuracy)},
+        },
     )

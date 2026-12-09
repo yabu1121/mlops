@@ -17,6 +17,7 @@ class TestVersion:
         response = client.get("/version")
         assert response.status_code == 200
         assert response.json()["model_version"]
+        assert 0 <= response.json()["score"]["value"] <= 1
 
 
 class TestPredict:

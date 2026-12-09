@@ -48,5 +48,8 @@ with mlflow.start_run():
         search.best_estimator_,
         name="model",
         registered_model_name="spam-classifier",
-        metadata={"labels": ["ham", "spam"]},
+        metadata={
+            "labels": ["ham", "spam"],
+            "score": {"name": "test_f1", "value": float(test_f1)},
+        },
     )
