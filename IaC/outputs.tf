@@ -2,10 +2,6 @@ output "repository_url" {
   value = module.newsgroup.repository_url
 }
 
-output "api_url" {
-  value = module.newsgroup.api_url
-}
-
 output "gateway_url" {
   value = aws_api_gateway_stage.prod.invoke_url
 }

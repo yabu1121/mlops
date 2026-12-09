@@ -51,7 +51,6 @@ resource "aws_iam_role_policy" "github_deploy" {
           "lambda:UpdateFunctionCode",
           "lambda:GetFunction",
           "lambda:GetFunctionConfiguration",
-          "lambda:GetFunctionUrlConfig",
         ]
         Resource = module.newsgroup.function_arn
       },

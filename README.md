@@ -9,7 +9,8 @@
 ニュースグループの投稿が「宇宙（sci.space）」と「自動車（rec.autos）」のどちらの話題かを判定するAPIです。
 
 ```sh
-curl -X POST <API_URL>/predict \
+curl -X POST <GATEWAY_URL>/newsgroup/predict \
+  -H "x-api-key: <API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{"text": "The rocket reached orbit"}'
 ```
@@ -55,7 +56,8 @@ curl -X POST <API_URL>/predict \
 | `Dockerfile` | APIのイメージ。`MODEL` で選んだモデルの `predictor.py` と `model/` を焼き込む |
 | `.github/workflows/ci.yml` | 学習からLambdaへのデプロイまでのCI/CD |
 | `.github/dependabot.yml` | GitHub Actionsの更新を毎週確認 |
-| `IaC/*.tf` | ECR、Lambda、Function URL、GitHub Actions用のOIDCとロール |
+| `IaC/*.tf` | API Gateway（入口・APIキー・回数制限）、GitHub Actions用のOIDCとロール |
+| `IaC/model_api/` | モデル1つ分のECR・Lambda・API Gatewayの道（モジュール） |
 | `IaC/bootstrap/` | Terraformのstateを置くS3バケット（最初に1回だけ作る） |
 | `docs/architecture.png` | 構成図 |
 | `docs/architecture.slidev.md` | 構成図の元データ（Slidevのテンプレートで書き出す） |
