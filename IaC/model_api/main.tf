@@ -52,6 +52,12 @@ resource "aws_lambda_function" "api" {
   memory_size   = 2048
   timeout       = 30
 
+  environment {
+    variables = {
+      AWS_LWA_REMOVE_BASE_PATH = "/${var.name}"
+    }
+  }
+
   depends_on = [aws_iam_role_policy_attachment.lambda_logs]
 
   lifecycle {
