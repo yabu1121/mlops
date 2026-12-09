@@ -18,7 +18,6 @@ def predict(data: Input):
     print(json.dumps({
         "event": "predict",
         "model_version": predictor.version,
-        "text_length": len(data.text),
         **result,
         "latency_ms": round((time.perf_counter() - start) * 1000, 1),
     }), flush=True)

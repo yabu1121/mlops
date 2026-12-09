@@ -43,7 +43,7 @@ resource "aws_iam_role_policy" "github_deploy" {
           "ecr:CompleteLayerUpload",
           "ecr:PutImage",
         ]
-        Resource = module.newsgroup.repository_arn
+        Resource = [module.newsgroup.repository_arn, module.spam.repository_arn]
       },
       {
         Effect = "Allow"
@@ -52,7 +52,7 @@ resource "aws_iam_role_policy" "github_deploy" {
           "lambda:GetFunction",
           "lambda:GetFunctionConfiguration",
         ]
-        Resource = module.newsgroup.function_arn
+        Resource = [module.newsgroup.function_arn, module.spam.function_arn]
       },
     ]
   })

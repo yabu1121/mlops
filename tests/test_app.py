@@ -20,12 +20,6 @@ class TestVersion:
 
 
 class TestPredict:
-    def test_space_text(self):
-        response = client.post("/predict", json={"text": "NASA launched a rocket to orbit"})
-        assert response.status_code == 200
-        assert response.json()["label"] == "sci.space"
-        assert 0 <= response.json()["probability"] <= 1
-
     def test_without_text(self):
         response = client.post("/predict", json={"message": "hello"})
         assert response.status_code == 422

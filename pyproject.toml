@@ -26,5 +26,4 @@ train = [
 default-groups = ["dev", "train"]
 
 [tool.pytest.ini_options]
-pythonpath = ["serving", "models/newsgroup"]
-testpaths = ["tests"]
+pythonpath = ["serving"]

@@ -12,6 +12,7 @@ resource "aws_api_gateway_deployment" "main" {
   triggers = {
     redeployment = sha1(jsonencode([
       module.newsgroup.api_gateway_ids,
+      module.spam.api_gateway_ids,
     ]))
   }
 
