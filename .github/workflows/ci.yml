@@ -85,5 +85,4 @@ jobs:
       - run: aws lambda update-function-code --function-name newsgroup-api --image-uri $IMAGE
       - run: aws lambda wait function-updated --function-name newsgroup-api
       - run: |
-          URL=$(aws lambda get-function-url-config --function-name newsgroup-api --query FunctionUrl --output text)
-          curl -sf --retry 3 -X POST ${URL}predict -H "Content-Type: application/json" -d '{"text": "The rocket reached orbit"}' | grep '"label":"sci.space"'
+          curl -sf --retry 3 -X POST https://74871fzszb.execute-api.ap-southeast-2.amazonaws.com/prod/newsgroup/predict -H "x-api-key: ${{ secrets.MODEL_API_KEY }}" -H "Content-Type: application/json" -d '{"text": "The rocket reached orbit"}' | grep '"label":"sci.space"'
