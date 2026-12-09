@@ -37,3 +37,8 @@ moved {
   from = aws_lambda_permission.url_invoke_function
   to   = module.newsgroup.aws_lambda_permission.url_invoke_function
 }
+
+import {
+  to = module.newsgroup.aws_cloudwatch_log_group.lambda
+  id = "/aws/lambda/newsgroup-api"
+}
