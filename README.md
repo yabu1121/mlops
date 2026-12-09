@@ -26,6 +26,8 @@ curl -X POST <GATEWAY_URL>/spam/predict \
 
 どの道にも `/health`（生きているか）と `/version`（動いているコミット、モデルの版、テストの点数）があります。
 
+ブラウザから試せるデモ：https://mlapi.y4bu.net
+
 ## 構成
 
 ![構成図](docs/architecture.png)
@@ -73,6 +75,7 @@ spam は、スパムが全体の13%しかありません。すべてを ham と�
 | `IaC/*.tf` | API Gateway（入口・APIキー・回数制限）、5xxのアラームとSNS、GitHub Actions用のOIDCとロール |
 | `IaC/model_api/` | モデル1つ分のECR・Lambda・ロググループ・API Gatewayの道（モジュール） |
 | `IaC/bootstrap/` | Terraformのstateを置くS3バケット（最初に1回だけ作る） |
+| `web/` | デモの画面（https://mlapi.y4bu.net）。Cloudflare Workersで動き、キーはサーバー側に置いてAPIへ中継する |
 | `docs/architecture.png` | 構成図 |
 | `docs/architecture.slidev.md` | 構成図の元データ（Slidevのテンプレートで書き出す） |
 

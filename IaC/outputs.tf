@@ -10,3 +10,8 @@ output "api_key" {
   value     = aws_api_gateway_api_key.main.value
   sensitive = true
 }
+
+output "demo_api_key" {
+  value     = aws_api_gateway_api_key.demo.value
+  sensitive = true
+}
